@@ -1,10 +1,18 @@
+// src/services/servicesNavegator.ts
 import path from "node:path";
 import fs from "node:fs";
 import { chromium, type BrowserContext, type Page } from "playwright";
+import type {IBaseAIService} from "../types/providertypes.js"
+import { geminiService } from "./gemini /geminiServices.js";
 
 export class NavigatorService {
-
     private context: BrowserContext | null = null;
+    private activePages: Map<string, Page> = new Map();
+    private providers: IBaseAIService[] = [];
+
+    constructor(providers: IBaseAIService[]) {
+        this.providers = providers;
+    }
 
     private getUserProfilePath(): string {
         const profilePath = path.join(process.cwd(), ".browser-profile");
@@ -14,8 +22,7 @@ export class NavigatorService {
         return profilePath;
     }
 
-
-    async iniciar(): Promise<void> {
+    public async iniciar(): Promise<void> {
         if (this.context) return;
 
         const profilePath = this.getUserProfilePath();
@@ -27,52 +34,51 @@ export class NavigatorService {
                 "--start-maximized",
             ], 
             permissions: ['clipboard-read', 'clipboard-write'],
-
             viewport: null,
             locale: "es-ES",
-
         });
 
-        console.log("🌐 Navegador iniciado con perfil persistente.");
-    }
+        console.log('🌐 Navegador iniciado. Configurando proveedores...');
 
-
-    async nuevaPagina(url: string): Promise<Page | null> {
-        try {
-            if (!this.context) {
-                await this.iniciar();
+        for (const provider of this.providers) {
+            try {
+                const page = await this.context.newPage();
+                console.log(`🔗 Configurando proveedor: ${provider.name}`);
+                
+                await page.goto(provider.baseUrl, { waitUntil: "domcontentloaded" });
+                
+                await provider.init(page);
+                
+                this.activePages.set(provider.name, page);
+                console.log(`✅ ${provider.name} listo para usar\n`);
+            } catch (err) {
+                console.error(err);
             }
-
-            const paginasExistentes = this.context!.pages();
-            const paginaBlanco = paginasExistentes.find((p) => p.url() === "about:blank");
-
-            const page = paginaBlanco ?? await this.context!.newPage();
-            await page.goto(url, { waitUntil: "domcontentloaded" });
-            return page;
-        } catch (err) {
-            console.error("❌ Error al abrir el navegador:", err);
-            return null;
         }
+
+        this.context.pages().forEach(p => {
+            if (p.url() === "about:blank") p.close().catch(() => {});
+        });
     }
 
-    async cerrar(): Promise<void> {
+    public getPaginaPorProveedor(providerName: string): Page | null {
+        return this.activePages.get(providerName) ?? null;
+    }
+
+    public async cerrar(): Promise<void> {
         if (this.context) {
             await this.context.close();
             this.context = null;
-            console.log("🛑 Navegador cerrado correctamente.");
+            this.activePages.clear();
+            console.log('🛑 Navegador y proveedores cerrados');
         }
     }
 
-    getPaginaActiva(): Page | null {
-        if (!this.context) return null;
-        const paginas = this.context.pages();
-        const paginaValida = paginas.find((p) => p.url() !== "about:blank");
-        return paginaValida ?? paginas[0] ?? null;
-    }
-
-    get estaActivo(): boolean {
+    public get estaActivo(): boolean {
         return this.context !== null;
     }
 }
 
-export const navigatorService = new NavigatorService();
+export const navigatorService = new NavigatorService([
+    geminiService
+]);

@@ -1,7 +1,8 @@
 import express from "express";
 import morgan from "morgan";
-import { routerApis } from "./router/router.js";
 import { navigatorService } from "./services/servicesNavegator.js";
+import { apiRouter } from "./router/index.js";
+import { redisService } from "./services/redisService.js";
 
 class apps {
 
@@ -18,31 +19,36 @@ class apps {
     }
 
     private configurarRutas() {
-        this.app.use("/api", routerApis);
+        this.app.use("/api", apiRouter);
     }
 
     iniciarServer() {
         const PORT = process.env.PORT;
         const server1 = this.app.listen(PORT, () => {
-            console.log(`\n🚀 ¡Servidor arriba y escuchando!`);
-            console.log(`🔗 URL: http://localhost:${PORT}\n`);
+            console.log(`\n🚀 Servidor arriba y escuchando en puerto http://localhost:${PORT}`);
 
-            const shutdown = (): void => {
-                console.log('\n[Server] Recibida señal de apagado...');
+            const shutdown = async (): Promise<void> => {
+                try {
+                    if (navigatorService.estaActivo) {
+                        await navigatorService.cerrar();
+                    }
+                    await redisService.disconnect();
+                    console.log('[Redis] Conexión cerrada');
+                } catch (err) {
+                    console.error(err);
+                }
+
                 server1.close(() => {
-                    console.log('[Server] Conexiones cerradas. Saliendo.');
                     process.exit(0);
                 });
-                setTimeout(() => {
-                    console.error('[Server] Forzando salida tras timeout.');
-                    process.exit(1);
-                }, 5000);
             };
 
             process.on('SIGTERM', shutdown);
             process.on('SIGINT', shutdown);
 
-            navigatorService.nuevaPagina(process.env.URLGEMINI);
+            navigatorService.iniciar().catch(err => {
+                console.error(err);
+            });
         });
     }
 }

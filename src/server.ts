@@ -9,6 +9,6 @@ async function start() {
 }
 
 start().catch(err => {
-    console.error("❌ Error fatal al arrancar:", err);
+    console.error(err);
     process.exit(1);
 });

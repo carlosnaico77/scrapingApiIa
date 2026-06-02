@@ -11,6 +11,7 @@ export const GeminiSelectors = {
     Chat: {
         InputEditor: '.ql-editor[contenteditable="true"]',
         SendButton: '[data-test-id="send-button-container"] gem-icon-button[aria-disabled="false"] button',
+        AttachmentLoading: 'uploader-file-preview .gem-attachment-content.loading, uploader-file-preview mat-spinner'
     },
 
     Response: {
@@ -19,15 +20,20 @@ export const GeminiSelectors = {
         ActionButtons: 'message-actions .buttons-container-v2',
     },
 
-    SidePanel: {
+    Sidenav: {
         Container: 'bard-sidenav',
-        ClosedClass: 'collapsed',
-        OpenClass: 'expanded',
-        ClosedWidth: 'var(--bard-sidenav-closed-width)',
-        OpenWidth: 'var(--bard-sidenav-open-width)',
-        CloseButton: '.close-sidenav-button',
-        CloseButtonAriaLabel: 'Cerrar barra lateral',
-        OpenButton: '[data-test-id="side-nav-sparkle-button"]',
-        OpenButtonAriaLabel: 'Abrir barra lateral',
-    }
+        CollapsedContainer: 'bard-sidenav.collapsed',
+        ExpandedContainer: 'bard-sidenav:not(.collapsed)',
+        SparkleToggleButton: 'button[data-test-id="side-nav-sparkle-button"]',
+    },
+
+    Tools: {
+        MenuButton: 'button:has(mat-icon[data-mat-icon-name="plus"])',
+        CreateImageOption: 'button:has(mat-icon[data-mat-icon-name="image_create"])',
+    },
+
+    Drawer: {
+        ActiveDrawerButton: 'gem-button[data-test-id="deselect-drawer-item-gem-button"]',
+    },
+
 } as const;
