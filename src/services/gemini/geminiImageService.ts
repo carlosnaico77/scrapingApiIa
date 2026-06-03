@@ -28,7 +28,7 @@ export class GeminiImageService {
     /**
      * Crea imágenes en Gemini y captura los resultados como Buffers
      */
-    async crearImagen(prompt: string, pageOption?: Page): Promise<Buffer[]> {
+    async crearImagen(prompt: string, conversationId?: string, pageOption?: Page): Promise<Buffer[]> {
         const page = pageOption || navigatorService.getPaginaPorProveedor('gemini');
 
         if (!page) {
@@ -36,6 +36,9 @@ export class GeminiImageService {
         }
 
         try {
+            // Navegar a la conversación indicada (o nueva si no viene ID)
+            await GeminiHelpers.navegarAConversacion(page, conversationId);
+
             await GeminiHelpers.activarModoImagen(page);
 
             const initialResponsesCount = await GeminiHelpers.obtenerContadorRespuestas(page);
@@ -79,7 +82,8 @@ export class GeminiImageService {
         imagenBuffer: Buffer,
         mimetype: string,
         nombreArchivo: string,
-        prompt?: string
+        prompt?: string,
+        conversationId?: string
     ): Promise<{ markdown: string, textoPlano: string }> {
 
         const page = navigatorService.getPaginaPorProveedor('gemini');
@@ -87,6 +91,9 @@ export class GeminiImageService {
         if (!page) {
             throw new Error('La pestaña automatizada de Gemini no está lista o no fue inicializada');
         }
+
+        // Navegar a la conversación indicada (o nueva si no viene ID)
+        await GeminiHelpers.navegarAConversacion(page, conversationId);
 
         // Paso 1: Asegurar que NO esté activo el modo Crear Imagen
         await GeminiHelpers.cerrarModoImagen(page);
@@ -146,7 +153,8 @@ export class GeminiImageService {
         imagenBuffer: Buffer,
         mimetype: string,
         nombreArchivo: string,
-        prompt: string
+        prompt: string,
+        conversationId?: string
     ): Promise<Buffer[]> {
 
         const page = navigatorService.getPaginaPorProveedor('gemini');
@@ -156,6 +164,9 @@ export class GeminiImageService {
         }
 
         try {
+            // Navegar a la conversación indicada (o nueva si no viene ID)
+            await GeminiHelpers.navegarAConversacion(page, conversationId);
+
             // Paso 1: Asegurar que SÍ esté activo el modo Crear Imagen
             await GeminiHelpers.activarModoImagen(page);
 

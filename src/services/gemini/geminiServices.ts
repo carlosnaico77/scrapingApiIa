@@ -4,6 +4,8 @@ import { geminiModelService } from './geminiModelService.js';
 import { geminiImageService } from './geminiImageService.js';
 import { geminiConversationService } from './geminiConversationService.js';
 import { navigatorService } from '../servicesNavegator.js';
+import { GeminiHelpers } from './geminiHelpers.js';
+import { redisService } from '../redisService.js';
 import type { Page } from 'playwright';
 
 export class GeminiService {
@@ -38,39 +40,79 @@ export class GeminiService {
         return conversations;
     }
 
-    public async sendPrompt(prompt: string) {
-        return await geminiChatService.sendPrompt(prompt);
+    public async sendPrompt(prompt: string, conversationId?: string) {
+        const respuesta = await geminiChatService.sendPrompt(prompt, conversationId);
+        
+        const page = navigatorService.getPaginaPorProveedor('gemini');
+        const finalConversationId = page ? GeminiHelpers.obtenerIdConversacionActual(page) : undefined;
+        
+        if (!conversationId) {
+            await redisService.deleteCache('gemini:conversations');
+        }
+
+        return { respuesta, conversationId: finalConversationId };
     }
 
-    public async createImage(prompt: string) {
-        return await geminiImageService.crearImagen(prompt);
+    public async createImage(prompt: string, conversationId?: string) {
+        const imagenesBuffers = await geminiImageService.crearImagen(prompt, conversationId);
+        
+        const page = navigatorService.getPaginaPorProveedor('gemini');
+        const finalConversationId = page ? GeminiHelpers.obtenerIdConversacionActual(page) : undefined;
+        
+        if (!conversationId) {
+            await redisService.deleteCache('gemini:conversations');
+        }
+
+        return { imagenesBuffers, conversationId: finalConversationId };
     }
 
     public async analyzeImage(imagenBuffer: Buffer,
         mimetype: string,
         nombreArchivo: string,
-        prompt?: string
+        prompt?: string,
+        conversationId?: string
     ) {
-        return await geminiImageService.analizarImagen(
+        const resultado = await geminiImageService.analizarImagen(
             imagenBuffer,
             mimetype,
             nombreArchivo,
-            prompt
+            prompt,
+            conversationId
         );
+
+        const page = navigatorService.getPaginaPorProveedor('gemini');
+        const finalConversationId = page ? GeminiHelpers.obtenerIdConversacionActual(page) : undefined;
+        
+        if (!conversationId) {
+            await redisService.deleteCache('gemini:conversations');
+        }
+
+        return { resultado, conversationId: finalConversationId };
     }
 
     public async generateImageFromImage(
         imagenBuffer: Buffer,
         mimetype: string,
         nombreArchivo: string,
-        prompt: string
+        prompt: string,
+        conversationId?: string
     ) {
-        return await geminiImageService.generarImagenDesdeImagen(
+        const imagenesBuffers = await geminiImageService.generarImagenDesdeImagen(
             imagenBuffer,
             mimetype,
             nombreArchivo,
-            prompt
+            prompt,
+            conversationId
         );
+
+        const page = navigatorService.getPaginaPorProveedor('gemini');
+        const finalConversationId = page ? GeminiHelpers.obtenerIdConversacionActual(page) : undefined;
+        
+        if (!conversationId) {
+            await redisService.deleteCache('gemini:conversations');
+        }
+
+        return { imagenesBuffers, conversationId: finalConversationId };
     }
 }
 

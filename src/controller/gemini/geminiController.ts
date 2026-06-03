@@ -38,9 +38,9 @@ export class GeminiController {
 
     public chat = async (req: Request, res: Response, _next: NextFunction): Promise<void> => {
         try {
-            const { prompt } = req.body;
-            const respuesta = await geminiService.sendPrompt(prompt);
-            res.status(200).json(okResponse({ respuesta }));
+            const { prompt, conversationId } = req.body;
+            const result = await geminiService.sendPrompt(prompt, conversationId);
+            res.status(200).json(okResponse(result));
         } catch (err: any) {
             console.error(err);
             res.status(500).json(failResponse(ApiStatus.INTERNAL_ERROR, err.message || 'Error al procesar el prompt en Gemini'));
@@ -49,16 +49,16 @@ export class GeminiController {
 
     public crearImagen = async (req: Request, res: Response, _next: NextFunction): Promise<void> => {
         try {
-            const { prompt } = req.body;
+            const { prompt, conversationId } = req.body;
 
             if (!prompt || typeof prompt !== 'string') {
                 res.status(400).json(failResponse(ApiStatus.VALIDATION_ERROR, 'El parámetro "prompt" es obligatorio y debe ser un texto.'));
                 return;
             }
 
-            const imagenesBuffers: Buffer[] = await geminiService.createImage(prompt);
+            const result = await geminiService.createImage(prompt, conversationId);
 
-            const imagenesBase64 = imagenesBuffers.map(buffer =>
+            const imagenesBase64 = result.imagenesBuffers.map((buffer: Buffer) =>
                 `data:image/png;base64,${buffer.toString('base64')}`
             );
 
@@ -66,6 +66,7 @@ export class GeminiController {
                 success: true,
                 status: 'ok',
                 data: {
+                    conversationId: result.conversationId,
                     imagenes: imagenesBase64
                 }
             });
@@ -81,6 +82,7 @@ export class GeminiController {
     public analizarImagen = async (req: Request, res: Response, _next: NextFunction): Promise<void> => {
         try {
             const prompt = req.body.prompt;
+            const conversationId = req.body.conversationId;
             const file = req.file;
 
             if (!file) {
@@ -91,14 +93,15 @@ export class GeminiController {
                 return;
             }
 
-            const resultado = await geminiService.analyzeImage(
+            const result = await geminiService.analyzeImage(
                 file.buffer,
                 file.mimetype,
                 file.originalname,
-                prompt
+                prompt,
+                conversationId
             );
 
-            res.status(200).json(okResponse({ resultado }));
+            res.status(200).json(okResponse(result));
 
         } catch (err: any) {
             console.error(err);
@@ -114,6 +117,7 @@ export class GeminiController {
     public generarImagenDesdeImagen = async (req: Request, res: Response, _next: NextFunction): Promise<void> => {
         try {
             const prompt = req.body.prompt;
+            const conversationId = req.body.conversationId;
             const file = req.file;
 
             if (!file) {
@@ -132,14 +136,15 @@ export class GeminiController {
                 return;
             }
 
-            const imagenesBuffers: Buffer[] = await geminiService.generateImageFromImage(
+            const result = await geminiService.generateImageFromImage(
                 file.buffer,
                 file.mimetype,
                 file.originalname,
-                prompt
+                prompt,
+                conversationId
             );
 
-            const imagenesBase64 = imagenesBuffers.map(buffer =>
+            const imagenesBase64 = result.imagenesBuffers.map((buffer: Buffer) =>
                 `data:image/png;base64,${buffer.toString('base64')}`
             );
 
@@ -147,6 +152,7 @@ export class GeminiController {
                 success: true,
                 status: 'ok',
                 data: {
+                    conversationId: result.conversationId,
                     imagenes: imagenesBase64
                 }
             });

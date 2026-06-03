@@ -23,12 +23,15 @@ export class GeminiChatService {
         });
     }
 
-    async sendPrompt(prompt: string): Promise<{ markdown: string, textoPlano: string }> {
+    async sendPrompt(prompt: string, conversationId?: string): Promise<{ markdown: string, textoPlano: string }> {
         const page = navigatorService.getPaginaPorProveedor("gemini");
 
         if (!page) {
             throw new Error('El navegador no está activo o no hay página disponible');
         }
+
+        // Navegar a la conversación indicada (o nueva si no viene ID)
+        await GeminiHelpers.navegarAConversacion(page, conversationId);
 
         // Cerrar modo imagen si está activo
         await GeminiHelpers.cerrarModoImagen(page);

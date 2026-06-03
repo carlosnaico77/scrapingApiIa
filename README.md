@@ -333,8 +333,6 @@ curl -X GET http://localhost:3500/api/gemini/models
 }
 ```
 
-```
-
 ---
 
 ### 3. 📜 Listar Historial de Conversaciones
@@ -474,6 +472,7 @@ Envía un prompt de texto a Gemini y recibe la respuesta en formato Markdown y t
 | Campo | Tipo | Requerido | Descripción |
 |-------|------|-----------|-------------|
 | `prompt` | `string` | ✅ Sí | El texto del prompt a enviar |
+| `conversationId` | `string` | ❌ No | ID de la conversación existente. Si no se envía, crea una nueva |
 
 #### Ejemplo cURL
 
@@ -493,6 +492,7 @@ curl -X POST http://localhost:3500/api/gemini/chat \
   "status": "ok",
   "message": "Operación exitosa",
   "data": {
+    "conversationId": "5cd8554a00b9a890",
     "respuesta": {
       "markdown": "## Computación Cuántica\n\nLa computación cuántica es un paradigma...",
       "textoPlano": "Computación Cuántica\n\nLa computación cuántica es un paradigma..."
@@ -519,6 +519,7 @@ Genera una o más imágenes en Gemini a partir de un prompt descriptivo. Activa 
 | Campo | Tipo | Requerido | Descripción |
 |-------|------|-----------|-------------|
 | `prompt` | `string` | ✅ Sí | Descripción de la imagen a generar |
+| `conversationId` | `string` | ❌ No | ID de la conversación existente. Si no se envía, crea una nueva |
 
 #### Ejemplo cURL
 
@@ -537,6 +538,7 @@ curl -X POST http://localhost:3500/api/gemini/create-image \
   "success": true,
   "status": "ok",
   "data": {
+    "conversationId": "5cd8554a00b9a890",
     "imagenes": [
       "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA...",
       "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA..."
@@ -567,6 +569,7 @@ Sube una imagen a Gemini para que la analice. Opcionalmente incluye un prompt co
 |-------|------|-----------|-------------|
 | `imagen` | `file` | ✅ Sí | Archivo de imagen (jpg, png, webp, etc.) |
 | `prompt` | `string` | ❌ No | Instrucciones para el análisis. Si no se envía, se usa `"Analiza esta imagen"` |
+| `conversationId` | `string` | ❌ No | ID de la conversación existente. Si no se envía, crea una nueva |
 
 #### Ejemplo cURL — Sin prompt personalizado
 
@@ -591,6 +594,7 @@ curl -X POST http://localhost:3500/api/gemini/analyze-image \
   "status": "ok",
   "message": "Operación exitosa",
   "data": {
+    "conversationId": "5cd8554a00b9a890",
     "resultado": {
       "markdown": "## Análisis de la Imagen\n\nEn la imagen se observa...",
       "textoPlano": "Análisis de la Imagen\n\nEn la imagen se observa..."
@@ -629,6 +633,7 @@ Envía una imagen base junto con un prompt para que Gemini genere una nueva imag
 |-------|------|-----------|-------------|
 | `imagen` | `file` | ✅ Sí | Imagen de referencia (jpg, png, webp, etc.) |
 | `prompt` | `string` | ✅ Sí | Instrucción de qué hacer con la imagen |
+| `conversationId` | `string` | ❌ No | ID de la conversación existente. Si no se envía, crea una nueva |
 
 #### Ejemplo cURL — Transformar estilo
 
@@ -661,6 +666,7 @@ curl -X POST http://localhost:3500/api/gemini/generate-image-from-image \
   "success": true,
   "status": "ok",
   "data": {
+    "conversationId": "5cd8554a00b9a890",
     "imagenes": [
       "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA...",
       "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA..."

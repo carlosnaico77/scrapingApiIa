@@ -2,6 +2,37 @@ import type { Page } from 'playwright';
 import { GeminiSelectors } from '../../maps/gemini/geminiSelectors.js';
 
 export class GeminiHelpers {
+
+    /**
+     * Navega a una conversación específica o a una nueva conversación.
+     * Si conversationId está presente, navega a /app/{id}.
+     * Si está vacío o undefined, navega a /app (nueva conversación).
+     * Solo navega si la URL actual es diferente a la destino.
+     */
+    public static async navegarAConversacion(page: Page, conversationId?: string): Promise<void> {
+        const baseUrl = process.env.URLGEMINI 
+        const targetUrl = conversationId 
+            ? `${baseUrl}/${conversationId}`
+            : baseUrl;
+
+        const currentUrl = page.url();
+
+        // Solo navegar si la URL actual no coincide con el destino
+        if (!currentUrl.includes(targetUrl)) {
+            await page.goto(targetUrl, { waitUntil: 'domcontentloaded' });
+            await page.waitForTimeout(2000);
+        }
+    }
+
+    /**
+     * Obtiene el ID de la conversación actual basado en la URL
+     */
+    public static obtenerIdConversacionActual(page: Page): string | undefined {
+        const url = page.url();
+        const match = url.match(/\/app\/([a-zA-Z0-9]+)/);
+        return match ? match[1] : undefined;
+    }
+
     /**
      * Verifica si el modo imagen está activo y lo cierra si es necesario
      */

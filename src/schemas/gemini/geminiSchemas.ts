@@ -27,6 +27,10 @@ export const SendPromptSchema = z.object({
         .string()
         .trim()
         .min(1, 'El prompt no puede estar vacío'),
+    conversationId: z
+        .string()
+        .trim()
+        .optional(),
 });
 
 export type ISendPromptBody = z.infer<typeof SendPromptSchema>;
