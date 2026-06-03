@@ -3,6 +3,7 @@ import morgan from "morgan";
 import { navigatorService } from "./services/servicesNavegator.js";
 import { apiRouter } from "./router/index.js";
 import { redisService } from "./services/redisService.js";
+import { queueMiddleware } from "./middlewares/queueMiddleware.js";
 
 class apps {
 
@@ -16,6 +17,7 @@ class apps {
     private configurarMiddlewares() {
         this.app.use(express.json());
         this.app.use(morgan("dev"));
+        this.app.use(queueMiddleware);
     }
 
     private configurarRutas() {

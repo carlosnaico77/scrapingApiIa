@@ -3,7 +3,7 @@ import path from "node:path";
 import fs from "node:fs";
 import { chromium, type BrowserContext, type Page } from "playwright";
 import type {IBaseAIService} from "../types/providertypes.js"
-import { geminiService } from "./gemini /geminiServices.js";
+import { geminiService } from "./gemini/geminiServices.js";
 
 export class NavigatorService {
     private context: BrowserContext | null = null;
@@ -28,7 +28,7 @@ export class NavigatorService {
         const profilePath = this.getUserProfilePath();
 
         this.context = await chromium.launchPersistentContext(profilePath, {
-            headless: false,
+            headless: process.env.HEADLESS_MODE === 'true',
             args: [
                 "--disable-blink-features=AutomationControlled",
                 "--start-maximized",

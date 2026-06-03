@@ -18,6 +18,8 @@ export const GeminiSelectors = {
         Container: 'response-container',
         Text: 'div.markdown.markdown-main-panel',
         ActionButtons: 'message-actions .buttons-container-v2',
+        Images: 'img',
+        FeedbackButton: '[data-test-id="thumb-up-button"]',
     },
 
     Sidenav: {
@@ -32,8 +34,19 @@ export const GeminiSelectors = {
         CreateImageOption: 'button:has(mat-icon[data-mat-icon-name="image_create"])',
     },
 
+    Uploader: {
+        Preview: 'uploader-file-preview',
+        CloseIcon: 'mat-icon[data-mat-icon-name="close"]',
+    },
+
     Drawer: {
         ActiveDrawerButton: 'gem-button[data-test-id="deselect-drawer-item-gem-button"]',
     },
+
+    Conversations: {
+        ItemLink: 'gem-nav-list-item[data-test-id="conversation"] a',
+        Title: '.title-text',
+        LoadingSpinner: 'mat-progress-spinner[data-test-id="loading-content-spinner"]'
+    }
 
 } as const;

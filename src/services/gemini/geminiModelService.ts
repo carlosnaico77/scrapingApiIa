@@ -1,6 +1,7 @@
 // src/services/suppliers/gemini/geminiModelService.ts
 import { navigatorService } from '../servicesNavegator.js';
 import { redisService } from '../redisService.js';
+import { geminiConversationService } from './geminiConversationService.js';
 import { GeminiSelectors } from '../../maps/gemini/geminiSelectors.js';
 import type { Page } from 'playwright'; // <-- Importación del tipo Page necesaria
 
@@ -180,6 +181,9 @@ export class GeminiModelService {
 
             await page.waitForSelector(GeminiSelectors.Sidenav.ExpandedContainer, { timeout: 5000 });
         }
+
+        // Una vez que sabemos que el panel está abierto, extraemos el historial
+        await geminiConversationService.extraerYCachearConversaciones(page);
     }
 
 
