@@ -1,4 +1,5 @@
 import { createClient, type RedisClientType } from 'redis';
+import { logger } from '../utils/logger.js';
 
 class RedisService {
     private client: RedisClientType;
@@ -9,8 +10,8 @@ class RedisService {
             url: process.env.REDIS_URL || 'redis://localhost:6379'
         });
 
-        this.client.on('error', (err) => console.error(err));
-        this.client.on('connect', () => console.log('🟢 Conectado a Redis'));
+        this.client.on('error', (err) => logger.error(`Error de Redis: ${err}`));
+        this.client.on('connect', () => logger.info('Conectado exitosamente a Redis'));
     }
 
     async connect(): Promise<void> {

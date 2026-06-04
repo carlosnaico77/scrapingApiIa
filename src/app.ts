@@ -4,6 +4,7 @@ import { navigatorService } from "./services/servicesNavegator.js";
 import { apiRouter } from "./router/index.js";
 import { redisService } from "./services/redisService.js";
 import { queueMiddleware } from "./middlewares/queueMiddleware.js";
+import { logger } from "./utils/logger.js";
 
 class apps {
 
@@ -26,8 +27,9 @@ class apps {
 
     iniciarServer() {
         const PORT = process.env.PORT;
-        const server1 = this.app.listen(PORT, () => {
-            console.log(`\n🚀 Servidor arriba y escuchando en puerto http://localhost:${PORT}`);
+        const HOST = '0.0.0.0';
+        const server1 = this.app.listen(Number(PORT),HOST,() => {
+            // Se quitó el logger.server para usar el banner al final
 
             const shutdown = async (): Promise<void> => {
                 try {
@@ -35,9 +37,9 @@ class apps {
                         await navigatorService.cerrar();
                     }
                     await redisService.disconnect();
-                    console.log('[Redis] Conexión cerrada');
-                } catch (err) {
-                    console.error(err);
+                    logger.redis('Conexión cerrada limpiamente');
+                } catch (err: any) {
+                    logger.error(`Error al cerrar: ${err.message}`);
                 }
 
                 server1.close(() => {
@@ -48,8 +50,19 @@ class apps {
             process.on('SIGTERM', shutdown);
             process.on('SIGINT', shutdown);
 
-            navigatorService.iniciar().catch(err => {
-                console.error(err);
+            navigatorService.iniciar()
+            .then(() => {
+                logger.printBanner({
+                    version: process.env.npm_package_version || '1.0.0',
+                    redisStatus: 'Online',
+                    headlessMode: process.env.HEADLESS_MODE === 'true',
+                    port: PORT || 3500,
+                    env: process.env.NODE_ENV || 'development',
+                    providers: ['Gemini']
+                });
+            })
+            .catch(err => {
+                logger.error(`Error inicializando navegadores: ${err}`);
             });
         });
     }
